@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Valentine Proposal ❤️</title>
+
+<style>
+body {
+  margin: 0;
+  height: 100vh;
+  background: linear-gradient(to right, #ff9a9e, #fad0c4);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: Arial, sans-serif;
+  overflow: hidden;
+}
+
+/* Background Hearts */
+.heart-bg {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  top: 0;
+  left: 0;
+  z-index: -1;
+}
+
+.heart {
+  position: absolute;
+  color: rgba(255,0,0,0.7);
+  font-size: 20px;
+  animation: floatUp 6s linear infinite;
+}
+
+@keyframes floatUp {
+  0% {
+    transform: translateY(100vh);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-10vh);
+    opacity: 0;
+  }
+}
+
+/* Main box */
+.container {
+  background: white;
+  padding: 30px 40px;
+  border-radius: 20px;
+  text-align: center;
+  box-shadow: 0 0 20px rgba(0,0,0,0.2);
+}
+
+.buttons {
+  position: relative;
+  height: 150px;
+  width: 300px;
+  margin: auto;
+}
+
+button {
+  padding: 12px 30px;
+  font-size: 18px;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+#yesBtn {
+  background: red;
+  color: white;
+  position: absolute;
+  left: 40px;
+}
+
+#noBtn {
+  background: gray;
+  color: white;
+  position: absolute;
+  left: 200px;
+}
+
+/* Popup */
+#popup {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.6);
+  display: none;
+  justify-content: center;
+  align-items: center;
+}
+
+.popup-content {
+  background: white;
+  padding: 30px;
+  border-radius: 20px;
+  text-align: center;
+  animation: pop 0.5s ease;
+}
+
+@keyframes pop {
+  from {transform: scale(0);}
+  to {transform: scale(1);}
+}
+
+video {
+  width: 300px;
+  border-radius: 10px;
+  margin-top: 15px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- Background Hearts -->
+<div class="heart-bg" id="heartBg"></div>
+
+<!-- First Page -->
+<div class="container" id="mainBox">
+  <h1>Shivani, will you be my Valentine? 💖</h1>
+
+  <div class="buttons">
+    <button id="yesBtn">YES</button>
+    <button id="noBtn">NO</button>
+  </div>
+</div>
+
+<!-- Popup -->
+<div id="popup">
+  <div class="popup-content">
+    <h1>She said YES 💕</h1>
+    <p>Happy Valentine's Day 😍</p>
+
+    <!-- Online MP4 Video (No PiP Icon) -->
+    <video id="loveVideo"
+           disablePictureInPicture
+           controlsList="nodownload noremoteplayback nofullscreen">
+      <source src="https://www.w3schools.com/html/mov_bbb.mp4" type="video/mp4">
+    </video>
+  </div>
+</div>
+
+<!-- Love Sound -->
+<audio id="yesSound">
+  <source src="https://www.fesliyanstudios.com/play-mp3/6994" type="audio/mpeg">
+</audio>
+
+<script>
+const noBtn = document.getElementById("noBtn");
+const yesBtn = document.getElementById("yesBtn");
+const popup = document.getElementById("popup");
+const sound = document.getElementById("yesSound");
+const video = document.getElementById("loveVideo");
+const heartBg = document.getElementById("heartBg");
+
+let videoTimer;
+
+// Background heart animation
+setInterval(() => {
+  const heart = document.createElement("div");
+  heart.classList.add("heart");
+  heart.innerHTML = "❤️";
+  heart.style.left = Math.random() * window.innerWidth + "px";
+  heart.style.fontSize = (Math.random() * 20 + 10) + "px";
+  heart.style.animationDuration = (Math.random() * 3 + 4) + "s";
+
+  heartBg.appendChild(heart);
+
+  setTimeout(() => {
+    heart.remove();
+  }, 6000);
+}, 300);
+
+// NO button move
+noBtn.addEventListener("mouseover", () => {
+  const x = Math.random() * 120 + 150;
+  const y = Math.random() * 80;
+
+  noBtn.style.left = x + "px";
+  noBtn.style.top = y + "px";
+});
+
+// YES click
+yesBtn.addEventListener("click", () => {
+  history.pushState({ page: "popup" }, "", "#yes");
+
+  document.getElementById("mainBox").style.display = "none";
+  popup.style.display = "flex";
+
+  // play sound
+  sound.currentTime = 0;
+  sound.play();
+
+  // play video
+  video.currentTime = 0;
+  video.play();
+
+  // clear old timer
+  clearTimeout(videoTimer);
+
+  // stop video after 10 seconds
+  videoTimer = setTimeout(() => {
+    video.pause();
+    video.currentTime = 0;
+  }, 10000);
+});
+
+// Browser back = stop media + refresh
+window.onpopstate = function () {
+  video.pause();
+  video.currentTime = 0;
+
+  sound.pause();
+  sound.currentTime = 0;
+
+  location.reload();
+};
+
+// Extra safety
+window.addEventListener("beforeunload", () => {
+  video.pause();
+  sound.pause();
+});
+</script>
+
+</body>
+</html>
